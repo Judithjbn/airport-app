@@ -1,6 +1,9 @@
 # ✈ AirTracker — Angular 17+ con Buenas Prácticas (v2 — Completo)
 
 ---
+## Enlace de apuntes de Angular:
+ [Craft Notes](https://docs.craft.do/editor/d/87868a2f-0d55-68f6-3444-dcbdad2ddc6b/3069b167-f454-4777-86a8-0334fb1327e4?s=JRcGhNfL5qwreYBDFXWZf1deDRa9Ve8MH3DdXrzGVP4u "Notas complementarias del curso Angular University")
+
 
 ## 📁 Estructura Final (31 archivos TypeScript)
 
