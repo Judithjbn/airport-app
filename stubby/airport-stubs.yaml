@@ -1,0 +1,196 @@
+# ============================================================
+# STUBBY4J MOCK SERVER — airport-stubs.yaml
+# ============================================================
+# Stubby simula una API REST real para desarrollo sin depender
+# de backends externos. Cada bloque "request/response" es un endpoint.
+#
+# ARRANCAR: java -jar stubby4j.jar --data airport-stubs.yaml --port 8882
+#
+# CÓMO FUNCIONA CON EL TOKEN:
+#   El interceptor auth.interceptor.ts añade la cabecera:
+#     Authorization: Bearer stubby-dev-token-2024
+#   Stubby verifica esa cabecera y SOLO responde si coincide.
+#   → Simula autenticación real sin un backend de verdad.
+# ============================================================
+
+# ── ENDPOINT 1: GET /api/airports ─────────────────────────────
+- request:
+    method: GET
+    url: /api/airports
+    headers:
+      # Stubby verifica que el token llegue correctamente.
+      # Si el interceptor no lo añade → Stubby responde 401 (ver endpoint de error).
+      Authorization: Bearer stubby-dev-token-2024
+
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+      Access-Control-Allow-Origin: "*"
+    body: >
+      {
+        "data": [
+          {
+            "name": "Josep Tarradellas Barcelona Airport",
+            "code": "BCN",
+            "coordinates": { "latitude": 41.2983, "longitude": 2.08 },
+            "airspace": {
+              "code": "LEBL",
+              "lowerLimit": { "latitude": 41.2646, "longitude": 1.9912 },
+              "upperLimit": { "latitude": 41.3262, "longitude": 2.1739 }
+            }
+          },
+          {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "code": "MAD",
+            "coordinates": { "latitude": 40.4895, "longitude": -3.5643 },
+            "airspace": {
+              "code": "LEMD",
+              "lowerLimit": { "latitude": 40.4338, "longitude": -3.6433 },
+              "upperLimit": { "latitude": 40.5596, "longitude": -3.4785 }
+            }
+          },
+          {
+            "name": "Paris-Orly Airport",
+            "code": "ORY",
+            "coordinates": { "latitude": 48.7233, "longitude": 2.3794 },
+            "airspace": {
+              "code": "LFPO",
+              "lowerLimit": { "latitude": 48.7078, "longitude": 2.2999 },
+              "upperLimit": { "latitude": 48.7513, "longitude": 2.4310 }
+            }
+          }
+        ]
+      }
+
+# ── ENDPOINT 2: GET /api/airports/:code ───────────────────────
+- request:
+    method: GET
+    url: /api/airports/BCN
+    headers:
+      Authorization: Bearer stubby-dev-token-2024
+
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+      Access-Control-Allow-Origin: "*"
+    body: >
+      {
+        "data": {
+          "name": "Josep Tarradellas Barcelona Airport",
+          "code": "BCN",
+          "coordinates": { "latitude": 41.2983, "longitude": 2.08 },
+          "airspace": {
+            "code": "LEBL",
+            "lowerLimit": { "latitude": 41.2646, "longitude": 1.9912 },
+            "upperLimit": { "latitude": 41.3262, "longitude": 2.1739 }
+          }
+        }
+      }
+
+- request:
+    method: GET
+    url: /api/airports/MAD
+    headers:
+      Authorization: Bearer stubby-dev-token-2024
+
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+      Access-Control-Allow-Origin: "*"
+    body: >
+      {
+        "data": {
+          "name": "Adolfo Suárez Madrid-Barajas Airport",
+          "code": "MAD",
+          "coordinates": { "latitude": 40.4895, "longitude": -3.5643 },
+          "airspace": {
+            "code": "LEMD",
+            "lowerLimit": { "latitude": 40.4338, "longitude": -3.6433 },
+            "upperLimit": { "latitude": 40.5596, "longitude": -3.4785 }
+          }
+        }
+      }
+
+- request:
+    method: GET
+    url: /api/airports/ORY
+    headers:
+      Authorization: Bearer stubby-dev-token-2024
+
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+      Access-Control-Allow-Origin: "*"
+    body: >
+      {
+        "data": {
+          "name": "Paris-Orly Airport",
+          "code": "ORY",
+          "coordinates": { "latitude": 48.7233, "longitude": 2.3794 },
+          "airspace": {
+            "code": "LFPO",
+            "lowerLimit": { "latitude": 48.7078, "longitude": 2.2999 },
+            "upperLimit": { "latitude": 48.7513, "longitude": 2.4310 }
+          }
+        }
+      }
+
+# ── ENDPOINT 3: Sin token → 401 ───────────────────────────────
+# Si el interceptor no adjunta el token, Stubby responde 401.
+# El error.interceptor.ts captura este 401 y redirige al login.
+- request:
+    method: GET
+    url: /api/airports
+
+  response:
+    status: 401
+    headers:
+      Content-Type: application/json
+    body: >
+      {
+        "error": "Unauthorized",
+        "message": "Token de autenticación requerido"
+      }
+
+# ── ENDPOINT 4: POST /api/flight-filter ───────────────────────
+# Recibe los criterios del formulario reactivo y devuelve vuelos filtrados.
+- request:
+    method: POST
+    url: /api/flight-filter
+    headers:
+      Content-Type: application/json
+      Authorization: Bearer stubby-dev-token-2024
+
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+      Access-Control-Allow-Origin: "*"
+    body: >
+      {
+        "data": {
+          "total": 3,
+          "filters_applied": true,
+          "message": "Filtros aplicados correctamente"
+        }
+      }
+
+# ── ENDPOINT 5: Simulación de error 500 ───────────────────────
+# Para probar que el error.interceptor.ts gestiona errores de servidor.
+- request:
+    method: GET
+    url: /api/error-test
+
+  response:
+    status: 500
+    headers:
+      Content-Type: application/json
+    body: >
+      {
+        "error": "Internal Server Error",
+        "message": "Error simulado para pruebas"
+      }
